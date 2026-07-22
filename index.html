@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIKKIKOMORI TEAM</title>
+    
+    <!-- Подключение PWA -->
+    <link rel="manifest" href="/localhost/manifest.json">
+    <meta name="theme-color" content="#6c2bd9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Подключение CSS -->
+    <link rel="stylesheet" href="/localhost/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="/localhost/index.html">
+                    <img src="/localhost/imagees/hikkikomori.jpg" alt="HIKKIKOMORI TEAM">
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/localhost/index.html" class="active">Главная</a></li>
+                    <li><a href="/localhost/team.html">Состав</a></li>
+                    <li><a href="/localhost/matches.html">Матчи</a></li>
+                    <li><a href="/localhost/about.html">О нас</a></li>
+                    <li><a href="/localhost/contact.html">Контакты</a></li>
+                    <li><a href="/localhost/todos.html">Задачи</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>HIKKIKOMORI TEAM</h1>
+            <p>Сильнейший состав по DOTA 2 EVER</p>
+            <a href="/localhost/contact.html" class="btn">Вступить в команду</a>
+        </div>
+    </section>
+
+    <section class="news">
+        <div class="container">
+            <h2>Последние новости</h2>
+            <div class="news-grid">
+                <div class="news-card">
+                    <h3>Победа на турнире Royal Snake</h3>
+                    <p>Наша команда заняла 1 место, обыграв команду Manuul'a в финале.</p>
+                    <span class="date">10 декабря 2024</span>
+                </div>
+                <div class="news-card">
+                    <h3>Новый игрок в составе</h3>
+                    <p>К нам присоединился Lairon28 - оффлейнер с рейтингом 6000 MMR</p>
+                    <span class="date">5 декабря 2024</span>
+                </div>
+                <div class="news-card">
+                    <h3>Буткемп - команда отправляется на сборы в Сочи</h3>
+                    <p>Подготовка к Всероссийскому чемпионату по DOTA 2</p>
+                    <span class="date">1 декабря 2024</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 HIKKIKOMORI TEAM. Все права защищены</p>
+            <div class="social">
+                <a href="#">Twitch</a>
+                <a href="#">Youtube</a>
+                <a href="#">Telegram</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Регистрация Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/localhost/sw.js')
+                .then(() => console.log('✅ Service Worker зарегистрирован'))
+                .catch(err => console.log('❌ Ошибка регистрации SW:', err));
+        }
+    </script>
+</body>
+</html>

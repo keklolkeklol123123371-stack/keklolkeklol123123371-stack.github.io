@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты - HIKKIKOMORI TEAM</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="imagees/hikkikomori.jpg" alt="HIKKIKOMORI TEAM">
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="team.html">Состав</a></li>
+                    <li><a href="matches.html">Матчи</a></li>
+                    <li><a href="about.html">О нас</a></li>
+                    <li><a href="contact.html" class="active">Контакты</a></li>
+                    <li><a href="todos.html">Задачи</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="contact">
+        <div class="container">
+            <h2>КОНТАКТЫ</h2>
+            <p class="contact-subtitle">Свяжитесь с нами или оставьте сообщение</p>
+
+            <div class="contact-grid">
+                <!-- Левая колонка -->
+                <div class="contact-info">
+                    <h3>Свяжитесь с нами</h3>
+                    
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <span class="contact-icon">📍</span>
+                            <div>
+                                <h4>Адрес</h4>
+                                <p>г. Москва, ул. Киберспортивная, д. 1</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <div>
+                                <h4>Email</h4>
+                                <p>hikkikomori.team@email.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <span class="contact-icon">📱</span>
+                            <div>
+                                <h4>Телефон</h4>
+                                <p>+7 (999) 123-45-67</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <span class="contact-icon">💬</span>
+                            <div>
+                                <h4>Социальные сети</h4>
+                                <div class="contact-social">
+                                    <a href="#">Twitch</a>
+                                    <a href="#">YouTube</a>
+                                    <a href="#">Telegram</a>
+                                    <a href="#">VK</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок с сообщениями -->
+                    <div class="contact-messages">
+                        <h3>Последние отзывы</h3>
+                        <div id="messagesContainer">
+                            <!-- Сюда загружаются сообщения из БД -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка - форма -->
+                <div class="contact-form">
+                    <h3>Оставить сообщение</h3>
+                    <form action="contact.php" method="POST" id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Ваше имя</label>
+                            <input type="text" id="name" name="name" placeholder="Введите ваше имя" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="Введите ваш email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message">Сообщение</label>
+                            <textarea id="message" name="message" rows="5" placeholder="Введите ваше сообщение..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Отправить</button>
+                    </form>
+                    <div id="formMessage" style="margin-top: 15px; color: #666;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 HIKKIKOMORI TEAM. Все права защищены</p>
+            <div class="social">
+                <a href="#">Twitch</a>
+                <a href="#">Youtube</a>
+                <a href="#">Telegram</a>
+            </div>
+        </div>
+    </footer>  
+
+    <script>
+        // ============================================================
+        // ЗАГРУЗКА СООБЩЕНИЙ ИЗ БД
+        // ============================================================
+        function loadMessages() {
+            fetch('http://localhost/get_messages.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('messagesContainer').innerHTML = data;
+                })
+                .catch(error => {
+                    console.log('Ошибка загрузки сообщений:', error);
+                });
+        }
+
+        // ============================================================
+        // ОТПРАВКА ФОРМЫ (AJAX)
+        // ============================================================
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const messageDiv = document.getElementById('formMessage');
+            
+            fetch('http://localhost/contact.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                messageDiv.style.color = '#aaa';
+                messageDiv.textContent = data;
+                document.getElementById('contactForm').reset();
+                
+                // Обновляем список сообщений
+                loadMessages();
+            })
+            .catch(error => {
+                messageDiv.style.color = '#ff4444';
+                messageDiv.textContent = '❌ Ошибка при отправке';
+            });
+        });
+
+        // ============================================================
+        // ЗАГРУЗКА ПРИ ОТКРЫТИИ СТРАНИЦЫ
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', loadMessages);
+    </script>
+</body>
+</html>

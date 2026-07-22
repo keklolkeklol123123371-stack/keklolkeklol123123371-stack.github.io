@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задачи - HIKKIKOMORI TEAM</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="imagees/hikkikomori.jpg" alt="HIKKIKOMORI TEAM">
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="team.html">Состав</a></li>
+                    <li><a href="matches.html">Матчи</a></li>
+                    <li><a href="about.html">О нас</a></li>
+                    <li><a href="contact.html">Контакты</a></li>
+                    <li><a href="todos.html" class="active">Задачи</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="todos">
+        <div class="container">
+            <h2>📋 СПИСОК ЗАДАЧ</h2>
+            <p class="todos-subtitle">Планы и тренировки команды</p>
+
+            <!-- Форма добавления -->
+            <div class="todo-form">
+                <div class="form-row">
+                    <input type="text" id="taskInput" placeholder="Введите задачу..." class="todo-input">
+                    <input type="date" id="dateInput" class="todo-date">
+                    <button id="addTaskBtn" class="btn">➕ Добавить</button>
+                </div>
+            </div>
+
+            <!-- Управление -->
+            <div class="todo-controls">
+                <button id="deleteSelectedBtn" class="btn-delete">🗑️ Удалить выбранные</button>
+            </div>
+
+            <!-- Список задач -->
+            <div id="taskList" class="task-list">
+                <!-- Сюда добавляются задачи -->
+            </div>
+
+            <!-- Статистика -->
+            <div class="todo-stats">
+                <span>📊 Всего: <strong id="totalTasks">0</strong></span>
+                <span>✅ Выполнено: <strong id="completedTasks">0</strong></span>
+                <span>⏳ Осталось: <strong id="remainingTasks">0</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 HIKKIKOMORI TEAM. Все права защищены</p>
+            <div class="social">
+                <a href="#">Twitch</a>
+                <a href="#">Youtube</a>
+                <a href="#">Telegram</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let tasks = [];
+
+        function loadTasks() {
+            const saved = localStorage.getItem('tasks');
+            tasks = saved ? JSON.parse(saved) : [];
+            renderTasks();
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateStats();
+        }
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const dateInput = document.getElementById('dateInput');
+            
+            const text = input.value.trim();
+            const date = dateInput.value || new Date().toISOString().split('T')[0];
+            
+            if (!text) {
+                alert('❌ Введите текст задачи!');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                text: text,
+                date: date,
+                completed: false,
+                selected: false
+            };
+            
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            
+            input.value = '';
+            dateInput.value = '';
+            input.focus();
+        }
+
+        function deleteTask(id) {
+            if (confirm('Удалить задачу?')) {
+                tasks = tasks.filter(task => task.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function toggleSelect(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.selected = !task.selected;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function deleteSelected() {
+            const selected = tasks.filter(t => t.selected);
+            if (selected.length === 0) {
+                alert('❌ Выберите задачи для удаления!');
+                return;
+            }
+            if (confirm(`🗑️ Удалить ${selected.length} задач(и)?`)) {
+                const ids = selected.map(t => t.id);
+                tasks = tasks.filter(t => !ids.includes(t.id));
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // ============================================================
+        // НОВЫЕ ФУНКЦИИ: ПЕРЕМЕЩЕНИЕ ВВЕРХ/ВНИЗ
+        // ============================================================
+        function moveUp(id) {
+            const index = tasks.findIndex(t => t.id === id);
+            if (index > 0) {
+                [tasks[index], tasks[index - 1]] = [tasks[index - 1], tasks[index]];
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function moveDown(id) {
+            const index = tasks.findIndex(t => t.id === id);
+            if (index < tasks.length - 1) {
+                [tasks[index], tasks[index + 1]] = [tasks[index + 1], tasks[index]];
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="empty-tasks">🎯 Нет задач</div>';
+                return;
+            }
+            
+            container.innerHTML = tasks.map(task => `
+                <div class="task-card ${task.completed ? 'completed' : ''} ${task.selected ? 'selected' : ''}">
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox" 
+                               ${task.selected ? 'checked' : ''} 
+                               onchange="toggleSelect(${task.id})">
+                        <span class="task-text">${task.text}</span>
+                    </div>
+                    <div class="task-right">
+                        <span class="task-date">📅 ${formatDate(task.date)}</span>
+                        <span class="task-status" onclick="toggleTask(${task.id})">
+                            ${task.completed ? '✅' : '⏳'}
+                        </span>
+                        <button class="task-move" onclick="moveUp(${task.id})">⬆️</button>
+                        <button class="task-move" onclick="moveDown(${task.id})">⬇️</button>
+                        <button class="task-delete" onclick="deleteTask(${task.id})">✖</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateStats();
+        }
+
+        function formatDate(date) {
+            const d = new Date(date);
+            return d.toLocaleDateString('ru-RU');
+        }
+
+        function updateStats() {
+            document.getElementById('totalTasks').textContent = tasks.length;
+            document.getElementById('completedTasks').textContent = tasks.filter(t => t.completed).length;
+            document.getElementById('remainingTasks').textContent = tasks.filter(t => !t.completed).length;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadTasks);
+
+        document.getElementById('addTaskBtn').addEventListener('click', addTask);
+
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        document.getElementById('deleteSelectedBtn').addEventListener('click', deleteSelected);
+    </script>
+</body>
+</html>
